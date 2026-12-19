@@ -32,6 +32,13 @@ interface LocalDataSource {
 
     suspend fun saveAllPokemonSpecies(species: List<PokemonSpeciesEntity> )
 
+    suspend fun savePokemonDataBatch(
+        remoteKeys: List<PokemonRemoteKeyEntity>,
+        details: List<PokemonDetail>,
+        pokemons: List<PokemonEntity>,
+        species: List<PokemonSpeciesEntity>
+    )
+
     suspend fun saveAllEvolutionChain(evolutionChainEntity: List<EvolutionChainEntity>)
 
     suspend fun saveEvolutionChain(evolutionChainEntity: EvolutionChainEntity)

@@ -52,6 +52,7 @@ val modules = module {
     factory<RemoteDataSource> { RemoteDataSourceImpl(get()) }
     factory<LocalDataSource> {
         LocalDataSourceImpl(
+            roomConfig = get(),
             pokemonDao = get(),
             pokemonDetailDao = get(),
             pokemonSpeciesDao = get(),

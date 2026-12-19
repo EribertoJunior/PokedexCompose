@@ -1,6 +1,8 @@
 package com.example.pokedexcompose.data.dataSource.local
 
 import androidx.paging.PagingSource
+import androidx.room.withTransaction
+import com.example.pokedexcompose.data.local.RoomConfig
 import com.example.pokedexcompose.data.local.dao.EvolutionChainDao
 import com.example.pokedexcompose.data.local.dao.PokemonDao
 import com.example.pokedexcompose.data.local.dao.PokemonDetailDao
@@ -15,6 +17,7 @@ import com.example.pokedexcompose.data.local.relations.PokemonAndDetail
 import kotlinx.coroutines.flow.Flow
 
 class LocalDataSourceImpl(
+    private val roomConfig: RoomConfig,
     private val pokemonDao: PokemonDao,
     private val pokemonRemoteKeyDao: PokemonRemoteKeyDao,
     private val pokemonDetailDao: PokemonDetailDao,
@@ -63,6 +66,22 @@ class LocalDataSourceImpl(
 
     override suspend fun saveAllPokemonSpecies(species: List<PokemonSpeciesEntity>) {
         pokemonSpeciesDao.saveAllSpecie(species)
+    }
+
+    override suspend fun savePokemonDataBatch(
+        remoteKeys: List<PokemonRemoteKeyEntity>,
+        details: List<PokemonDetail>,
+        pokemons: List<PokemonEntity>,
+        species: List<PokemonSpeciesEntity>
+    ) {
+        roomConfig.withTransaction {
+            pokemonRemoteKeyDao.saveAll(remoteKeys)
+            pokemonDetailDao.saveAll(details)
+            pokemonDao.saveAll(pokemons)
+            if (species.isNotEmpty()) {
+                pokemonSpeciesDao.saveAllSpecie(species)
+            }
+        }
     }
 
     override suspend fun saveAllEvolutionChain(evolutionChainEntity: List<EvolutionChainEntity>) {

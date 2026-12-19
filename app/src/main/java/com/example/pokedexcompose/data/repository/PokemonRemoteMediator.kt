@@ -69,10 +69,12 @@ class PokemonRemoteMediator(
                 }
 
                 if (results.isNotEmpty()) {
-                    localDataSource.saveAllRemoteKey(results.map { it.remoteKey })
-                    localDataSource.saveAllPokemonDetail(results.map { it.detail })
-                    localDataSource.saveAllPokemons(results.map { it.pokemonEntity })
-                    localDataSource.saveAllPokemonSpecies(results.mapNotNull { it.species })
+                    localDataSource.savePokemonDataBatch(
+                        remoteKeys = results.map { it.remoteKey },
+                        details = results.map { it.detail },
+                        pokemons = results.map { it.pokemonEntity },
+                        species = results.mapNotNull { it.species }
+                    )
                 }
 
                 MediatorResult.Success(endOfPaginationReached = endOfPaginationReached)
@@ -106,7 +108,7 @@ class PokemonRemoteMediator(
                 nextOffset = nextKey
             )
 
-            val speciesEntity = findSpeciePokemon(detailRemote)
+            val speciesEntity: PokemonSpeciesEntity? = null
 
             PokemonFullData(pokemonEntity, detailEntity, remoteKeyEntity, speciesEntity)
         } catch (e: Exception) {
@@ -179,6 +181,6 @@ class PokemonRemoteMediator(
     )
 
     private companion object {
-        const val PAGE_SIZE = 40
+        const val PAGE_SIZE = HomeRepositoryImpl.PAGE_SIZE
     }
 }

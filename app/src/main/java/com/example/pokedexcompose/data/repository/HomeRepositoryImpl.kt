@@ -19,7 +19,7 @@ class HomeRepositoryImpl(
             config = PagingConfig(
                 pageSize = PAGE_SIZE,
                 prefetchDistance = PREFETCH_SIZE,
-                maxSize = MAX_SIZE,
+                maxSize = PagingConfig.MAX_SIZE_UNBOUNDED,
                 enablePlaceholders = false
             ),
             remoteMediator = pokemonRemoteMediator,
@@ -27,9 +27,8 @@ class HomeRepositoryImpl(
         ).flow
     }
 
-    private companion object {
-        const val PAGE_SIZE = 40
+    companion object {
+        const val PAGE_SIZE = 20
         const val PREFETCH_SIZE = 10
-        const val MAX_SIZE = PAGE_SIZE * 4
     }
 }
