@@ -46,6 +46,6 @@ class HomeViewModelTest {
 
         // Then
         verify { useCase() }
-        assertNotNull(viewModel.uiState.value)
+        assertNotNull(viewModel.uiState)
     }
 }

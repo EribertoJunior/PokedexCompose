@@ -38,6 +38,7 @@ class LocalDataSourceImplTest {
         evolutionChainDao = mockk()
         localDataSourceImpl = spyk(
             LocalDataSourceImpl(
+                roomConfig = mockk(relaxed = true),
                 pokemonDao = pokemonDao,
                 pokemonSpeciesDao = pokemonSpeciesDao,
                 pokemonDetailDao = pokemonDetailDao,

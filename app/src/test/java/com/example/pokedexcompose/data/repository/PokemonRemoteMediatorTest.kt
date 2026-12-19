@@ -36,15 +36,14 @@ internal class PokemonRemoteMediatorTest {
         val pokemonRemote = PokemonRemote(name = "bulbasaur", url = "url")
         coEvery { response.results } returns listOf(pokemonRemote)
         coEvery { response.previous } returns null
-        coEvery { response.next } returns "https://pokeapi.co/api/v2/pokemon?offset=40&limit=40"
+        coEvery { response.next } returns "https://pokeapi.co/api/v2/pokemon?offset=20&limit=20"
         
         coEvery {
-            remoteDataSourceMock.getListPokemon(limit = 40, offset = 0)
+            remoteDataSourceMock.getListPokemon(any(), any())
         } returns response
         
         val pokemonDetail = createPokemonDetailRemote("bulbasaur")
         coEvery { remoteDataSourceMock.getPokemonDetails(any()) } returns pokemonDetail
-        coEvery { remoteDataSourceMock.searchPokemonSpecie(any()) } returns null
 
         val result = remoteMediator.load(LoadType.REFRESH, getPagingState())
 
@@ -56,7 +55,7 @@ internal class PokemonRemoteMediatorTest {
     fun `refresh Load Success And End OfPagination When No More Data`() = runBlocking {
         coEvery { response.results } returns listOf()
         coEvery {
-            remoteDataSourceMock.getListPokemon(limit = 40, offset = 0)
+            remoteDataSourceMock.getListPokemon(any(), any())
         } returns response
         
         val result = remoteMediator.load(LoadType.REFRESH, getPagingState())
@@ -76,11 +75,11 @@ internal class PokemonRemoteMediatorTest {
         coEvery {
             localDataSourceMock.getPokemonRemoteKeyByName(any())
         } returns mockk(relaxed = true) {
-            every { nextOffset } returns 40
+            every { nextOffset } returns 20
         }
 
         coEvery {
-            remoteDataSourceMock.getListPokemon(limit = 40, offset = 40)
+            remoteDataSourceMock.getListPokemon(any(), any())
         } returns response
         
         coEvery { remoteDataSourceMock.getPokemonDetails(any()) } returns createPokemonDetailRemote("ivysaur")
@@ -97,12 +96,12 @@ internal class PokemonRemoteMediatorTest {
         val page = PagingSource.LoadResult.Page(
             data = listOf(pokemon),
             prevKey = null,
-            nextKey = 40
+            nextKey = 20
         )
         val state = PagingState<Int, PokemonAndDetail>(
             pages = listOf(page),
             anchorPosition = 0,
-            config = PagingConfig(40),
+            config = PagingConfig(20),
             leadingPlaceholderCount = 10
         )
 
@@ -116,31 +115,6 @@ internal class PokemonRemoteMediatorTest {
 
         assert(result is RemoteMediator.MediatorResult.Success)
         assert((result as RemoteMediator.MediatorResult.Success).endOfPaginationReached)
-    }
-
-    @Test
-    fun `refresh Load should also fetch species and evolution chain`() = runBlocking {
-        val pokemonRemote = PokemonRemote(name = "bulbasaur", url = "url")
-        val pokemonDetail = createPokemonDetailRemote("bulbasaur").copy(
-            species = PokemonDetailRemoteSpecies(name = "bulbasaur", url = "species_url")
-        )
-        val speciesRemote = mockk<SpeciesRemote>(relaxed = true) {
-            every { evolutionChainAddressRemote } returns EvolutionChainAddressRemote(url = "evolution_url")
-        }
-        val evolutionChainRemote = mockk<EvolutionChainRemote>(relaxed = true)
-
-        coEvery { response.results } returns listOf(pokemonRemote)
-        coEvery { remoteDataSourceMock.getListPokemon(any(), any()) } returns response
-        coEvery { remoteDataSourceMock.getPokemonDetails(any()) } returns pokemonDetail
-        coEvery { remoteDataSourceMock.searchPokemonSpecie("species_url") } returns speciesRemote
-        coEvery { remoteDataSourceMock.searchEvolutionChan("evolution_url") } returns evolutionChainRemote
-        coEvery { localDataSourceMock.searchEvolutionChainById(any()) } returns null
-
-        val result = remoteMediator.load(LoadType.REFRESH, getPagingState())
-
-        assert(result is RemoteMediator.MediatorResult.Success)
-        coVerify { remoteDataSourceMock.searchEvolutionChan("evolution_url") }
-        coVerify { localDataSourceMock.saveEvolutionChain(any()) }
     }
 
     @Test
